@@ -1,7 +1,7 @@
 ---
 - name: Load appliance defaults
   ansible.builtin.include_vars:
-    file: appliance_defaults.yml
+    file: vars/default_switches.yml
 
 - name: Validate selected switch model
   ansible.builtin.assert:
@@ -48,7 +48,9 @@
         url: "{{ appliance_config.gns3_appliance_zip_url }}"
         dest: "{{ gns3_work_dir }}/{{ appliance_config.switch_type }}/{{ appliance_config.gns3_appliance_zip_file }}"
         mode: '0644'
-      when: appliance_config.gns3_appliance_download_type == "zip"
+        headers: 
+          User-Agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36"
+      when: appliance_config.gns3_appliance_download_type == "combined"
 
     - name: Download GNS3 separate appliance files
       ansible.builtin.get_url:
@@ -58,12 +60,18 @@
       loop: "{{ appliance_config.gns3_appliance_files }}"
       when: appliance_config.gns3_appliance_download_type == "separate"
 
+    - name: Install unzip package
+      ansible.builtin.package:
+        name: unzip
+        state: present
+      when: appliance_config.gns3_appliance_download_type == "combined"
+    
     - name: Extract zipped appliance files
       ansible.builtin.unarchive:
         src: "{{ gns3_work_dir }}/{{ appliance_config.switch_type }}/{{ appliance_config.gns3_appliance_zip_file }}"
         dest: "{{ gns3_work_dir }}/{{ appliance_config.switch_type }}"
         remote_src: true
-      when: appliance_config.gns3_appliance_download_type == "zip"
+      when: appliance_config.gns3_appliance_download_type == "combined"
 
     - name: Find .vmdk files
       ansible.builtin.find:
