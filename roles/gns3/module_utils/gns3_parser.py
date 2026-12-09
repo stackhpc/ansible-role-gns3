@@ -75,6 +75,13 @@ class GNS3AParser:
             "hdc_disk_image": images.get("hdc_disk_image"),
         }
 
+    def _remove_none_values(self, payload):
+        return {
+            key: value
+            for key, value in payload.items()
+            if value is not None
+        }
+
     def build_template_payload(self):
         payload = {}
 
@@ -86,6 +93,7 @@ class GNS3AParser:
         payload["compute_id"] = "local"
         payload["category"] = self.data.get("category", "router")
 
+        payload = self._remove_none_values(payload)
         return payload
 
 
